@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="DistributedWeb.Client.Demo/DistributedWeb.Client.Demo.csproj" />
+  <Project Path="DistributedWeb.Client/DistributedWeb.Client.csproj" />
+  <Project Path="DistributedWeb.Server.Demo/DistributedWeb.Server.Demo.csproj" />
+  <Project Path="DistributedWeb.Server.ProcessingInstance.Demo/DistributedWeb.Server.ProcessingInstance.Demo.csproj" />
+  <Project Path="DistributedWeb.Server/DistributedWeb.Server.csproj" />
+</Solution>
