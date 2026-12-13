@@ -23,17 +23,18 @@ export const WeatherForecast: React.FC = () => {
       try {
         let requestId: string = uuidv4();
 
-        let client: Client = new Client();
-        client.requestId = requestId;
-        client.exec = async () => {
-          const res = await getWeatherForecast();
-
-          return res;
-        };
-        client.onCompleted = async (data: any) => {
-          console.log("Webhook data: ", data);
-          console.log("Webhook response: ", data.response);
-          setForecast(data.response);
+        let client: Client = {
+          requestId: requestId,
+          exec: async () => {
+            const res = await getWeatherForecast();
+  
+            return res;
+          },
+          onCompleted: async (data: any) => {
+            console.log("Webhook data: ", data);
+            console.log("Webhook response: ", data.response);
+            setForecast(data.response);
+          }
         };
 
         myClientProcessor.addClient(client);      
