@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 
-import { getWeatherForecast } from '../services/weatherService';
 import {Client, MyClientProcessor} from 'ts-distributedweb-client';
+
+import { getWeatherForecast } from '../services/weatherService';
 import { eventSource } from '../globals';
 
 export const WeatherForecast: React.FC = () => {
@@ -56,20 +57,36 @@ export const WeatherForecast: React.FC = () => {
   return (
     <div style={{ padding: '20px', fontFamily: 'sans-serif' }} className="container"> 
       <h2>Weather Forecast</h2>
+      <div className='row'>
+        <React.Fragment>
+            <div className='col-3'>
+              <p><strong>Date</strong></p>
+            </div>
+            <div className='col-3'>
+              <p><strong>Temperature °C</strong></p>
+            </div>
+            <div className='col-3'>
+              <p><strong>Temperature °F</strong></p>
+            </div>
+            <div className='col-3'>
+              <p><strong>Summary</strong></p>
+            </div>                                                
+        </React.Fragment>
+      </div>
       {forecast.map((f, index) => (
         <div className='row'>
         <React.Fragment key={index}>
             <div className='col-3'>
-              <p><strong>Date:</strong> {f.date}</p>
+              <p>{f.date}</p>
             </div>
             <div className='col-3'>
-              <p><strong>Temperature:</strong> {f.temperatureC}°C</p>
+              <p>{f.temperatureC}</p>
             </div>
             <div className='col-3'>
-              <p><strong>Temperature:</strong> {f.temperatureF}°C</p>
+              <p>{f.temperatureF}</p>
             </div>
             <div className='col-3'>
-              <p><strong>Summary:</strong> {f.summary}</p>
+              <p>{f.summary}</p>
             </div>                                                
         </React.Fragment>
         </div>          
