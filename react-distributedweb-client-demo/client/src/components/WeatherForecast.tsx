@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { getWeatherForecast } from '../services/weatherService';
 import {Client, MyClientProcessor} from 'ts-distributedweb-client';
+import { eventSource } from '../globals';
 
 export const WeatherForecast: React.FC = () => {
   const [forecast, setForecast] = useState<[{
@@ -16,7 +17,7 @@ export const WeatherForecast: React.FC = () => {
 
   let myClientProcessor: MyClientProcessor = new MyClientProcessor();
 
-  myClientProcessor.initialize();
+  myClientProcessor.initialize(eventSource);
 
   useEffect(() => {
     const fetchWeather = async () => {

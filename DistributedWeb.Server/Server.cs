@@ -16,10 +16,12 @@ namespace DistributedWeb.Server
 
     public class ServersProcessor : IServersProcessor
     {
+        private readonly IHttpSender _httpSender;
         private readonly ILogger<ServersProcessor>? _logger;
 
-        public ServersProcessor(ILogger<ServersProcessor>? logger = null)
+        public ServersProcessor(IHttpSender httpSender, ILogger<ServersProcessor>? logger = null)
         {
+            _httpSender = httpSender;
             _logger = logger;
         }
 
@@ -29,10 +31,9 @@ namespace DistributedWeb.Server
             {
                 _logger?.LogInformation($"Processing server with ResponseId: {server.ResponseId}");
                 var result = await server.Exec();
-                var sender = new HttpSender();
 
                 _logger?.LogInformation($"Sending response for ResponseId: {server.ResponseId}");
-                await sender.SendAsync(new ApiResponse
+                await _httpSender.SendAsync(new ApiResponse
                 {
                     ResponseId = server.ResponseId ?? string.Empty,
                     Response = result

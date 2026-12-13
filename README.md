@@ -215,39 +215,39 @@ import {Client, MyClientProcessor} from 'ts-distributedweb-client';
 ```
 
 ```typescript
-  let myClientProcessor: MyClientProcessor = new MyClientProcessor();
+let myClientProcessor: MyClientProcessor = new MyClientProcessor();
 
-  myClientProcessor.initialize();
+myClientProcessor.initialize(eventSource);
 
-  useEffect(() => {
-    const fetchWeather = async () => {
-      try {
-        let requestId: string = uuidv4();
+useEffect(() => {
+const fetchWeather = async () => {
+    try {
+    let requestId: string = uuidv4();
 
-        let client: Client = {
-          requestId: requestId,
-          exec: async () => {
-            const res = await getWeatherForecast();
+    let client: Client = {
+        requestId: requestId,
+        exec: async () => {
+        const res = await getWeatherForecast();
   
-            return res;
-          },
-          onCompleted: async (data: any) => {
-            console.log("Webhook data: ", data);
-            console.log("Webhook response: ", data.response);
-            setForecast(data.response);
-          }
-        };
-
-        myClientProcessor.addClient(client);      
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch weather data');
-      } finally {
-        setLoading(false);
-      }
+        return res;
+        },
+        onCompleted: async (data: any) => {
+        console.log("Webhook data: ", data);
+        console.log("Webhook response: ", data.response);
+        setForecast(data.response);
+        }
     };
 
-    fetchWeather();
-  }, []);
+    myClientProcessor.addClient(client);      
+    } catch (err) {
+    setError(err instanceof Error ? err.message : 'Failed to fetch weather data');
+    } finally {
+    setLoading(false);
+    }
+};
+
+fetchWeather();
+}, []);
 ```
 
 [Sample](/react-distributedweb-client-demo/client)

@@ -10,9 +10,6 @@ export class Client {
 export class MyClientProcessor {
     private static _list: Map<string, string> = new Map();
 
-    // Open persistent connection to Express
-    private _eventSource: EventSource = new EventSource('https://localhost:8080/events');
-
     private clients?: Clients;
     private clientsProcessor?: ClientsProcessor;
 
@@ -24,11 +21,11 @@ export class MyClientProcessor {
         return this.clients!.get(requestId);
     }
 
-    initialize() : void {
+    initialize(eventSource: EventSource) : void {
         this.clients = new Clients();
         this.clientsProcessor = new ClientsProcessor(this.clients); 
 
-        this._eventSource.onmessage = async (event) => {
+        eventSource.onmessage = async (event) => {
             console.log("MyClientProcessor: received event from webhook");
             console.log("MyClientProcessor: data: ", event.data);
             const response = JSON.parse(event.data);            

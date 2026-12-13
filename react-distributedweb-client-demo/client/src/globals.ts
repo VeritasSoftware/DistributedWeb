@@ -1,0 +1,1 @@
+export const eventSource: EventSource = new EventSource('https://localhost:8080/events');

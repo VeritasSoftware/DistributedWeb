@@ -44,8 +44,6 @@ var Client = class {
 };
 var MyClientProcessor = class _MyClientProcessor {
   static _list = /* @__PURE__ */ new Map();
-  // Open persistent connection to Express
-  _eventSource = new EventSource("https://localhost:8080/events");
   clients;
   clientsProcessor;
   addClient(client) {
@@ -54,10 +52,10 @@ var MyClientProcessor = class _MyClientProcessor {
   getClient(requestId) {
     return this.clients.get(requestId);
   }
-  initialize() {
+  initialize(eventSource) {
     this.clients = new Clients();
     this.clientsProcessor = new ClientsProcessor(this.clients);
-    this._eventSource.onmessage = async (event) => {
+    eventSource.onmessage = async (event) => {
       console.log("MyClientProcessor: received event from webhook");
       console.log("MyClientProcessor: data: ", event.data);
       const response = JSON.parse(event.data);

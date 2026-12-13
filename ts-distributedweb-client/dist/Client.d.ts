@@ -6,12 +6,11 @@ export declare class Client {
 }
 export declare class MyClientProcessor {
     private static _list;
-    private _eventSource;
     private clients?;
     private clientsProcessor?;
     addClient(client: Client): void;
     getClient(requestId: string): Client | undefined;
-    initialize(): void;
+    initialize(eventSource: EventSource): void;
 }
 export declare class ClientsProcessor {
     onClientProcessingCompleted?: (requestId: string, responseId: string) => Promise<void>;

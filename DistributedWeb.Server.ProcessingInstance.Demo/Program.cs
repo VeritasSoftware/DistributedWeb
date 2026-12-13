@@ -13,11 +13,14 @@ builder.Services.AddLogging(config =>
     config.SetMinimumLevel(LogLevel.Information);
 });
 
-builder.Services.AddServer();
+builder.Services.AddProcessingInstance(settings => 
+{
+    settings.Webhook.Url = "https://localhost:8080/webhook/";
+});
 
 var app = builder.Build();
 
-app.UseServer();
+app.UseProcessingInstance();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
