@@ -200,6 +200,10 @@ clients.Add(client);
 
 ![Client](Images/Client.png)
 
+### ReactJS Client
+
+![ReactJS Client](Images/ReactJSClient.png)
+
 ### API
 
 ![API](Images/Server.png)
@@ -211,3 +215,7 @@ clients.Add(client);
 ## Sample Azure based system
 
 ![Azure](Images/Azure.png)
+
+## Sample ReactJS based system
+
+![ReactJS](Images/ReactJS.png)

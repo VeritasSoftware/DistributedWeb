@@ -45,6 +45,7 @@ namespace DistributedWeb.Client
                     _logger?.LogInformation($"ReceiverBackgroundService_OnCompleted: Invoking OnCompleted for RequestId: {requestId}");
                     await client.OnCompleted?.Invoke(apiResponse);
                     _clients.Remove(requestId);
+                    _requestsBeingProcessed.TryRemove(apiResponse.ResponseId, out _);
                 }
             }
             else

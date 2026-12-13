@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "ts-distributedweb-client-webhook": "file:../ts-distributedweb-client-webhook/dist/ts-distributedweb-client-webhook-1.0.0.tgz"
+  }
+}
