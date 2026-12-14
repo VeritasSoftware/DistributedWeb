@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DistributedWeb.Server
@@ -27,18 +28,23 @@ namespace DistributedWeb.Server
 
         public async Task ProcessServerAsync(Server server)
         {
-            if (server != null && server.Exec != null)
+            var thread = new Thread(async () =>
             {
-                _logger?.LogInformation($"Processing server with ResponseId: {server.ResponseId}");
-                var result = await server.Exec();
-
-                _logger?.LogInformation($"Sending response for ResponseId: {server.ResponseId}");
-                await _httpSender.SendAsync(new ApiResponse
+                if (server != null && server.Exec != null)
                 {
-                    ResponseId = server.ResponseId ?? string.Empty,
-                    Response = result
-                });
-            }
+                    _logger?.LogInformation($"Processing server with ResponseId: {server.ResponseId}");
+                    var result = await server.Exec();
+
+                    _logger?.LogInformation($"Sending response for ResponseId: {server.ResponseId}");
+                    await _httpSender.SendAsync(new ApiResponse
+                    {
+                        ResponseId = server.ResponseId ?? string.Empty,
+                        Response = result
+                    });
+                }
+            });
+
+            thread.Start();
         }
     }
 
