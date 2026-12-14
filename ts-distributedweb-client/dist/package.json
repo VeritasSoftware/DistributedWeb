@@ -3,7 +3,15 @@
   "version": "1.0.0",
   "description": "TypeScript client for Distributed Web Architecture",
   "main": "./index.js",
+  "module": "./index.mjs",
   "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.js"
+    }
+  },
   "keywords": [
     "TypeScript",
     "client",

@@ -7,9 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowReactApp", policy =>
+    options.AddPolicy("AllowWebApps", policy =>
     {
-        policy.WithOrigins("http://localhost:5173") // or your React port
+        policy.WithOrigins("http://localhost:5173", "http://localhost:4200") // or your React port
               .AllowAnyMethod()
               .AllowAnyHeader();
     });
@@ -28,7 +28,7 @@ builder.Services.AddServer();
 
 var app = builder.Build();
 
-app.UseCors("AllowReactApp");
+app.UseCors("AllowWebApps");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

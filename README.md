@@ -256,6 +256,69 @@ useEffect(() => {
 
 [Sample](/react-distributedweb-client-demo/client)
 
+### Angular client setup
+
+#### Create Webhook Server
+
+Add package `ts-distributedweb-client-webhook` to your Webhook server project.
+
+Then, start the server.
+
+[Sample](/angular-distributedweb-client-demo/webhook)
+
+#### Create Angular component
+
+Add package `ts-distributedweb-client` to your ReactJS project.
+
+To use the client, write code like below in your `component`:
+
+```typescript
+import { Client, MyClientProcessor } from 'ts-distributedweb-client';
+
+import { WeatherForecast } from '../../models/WeatherForecast'
+import { WeatherService } from '../../services/weather-service.service';
+import { eventSource } from '../../globals';
+```
+
+```typescript
+forecast = signal<WeatherForecast[]>([]);
+
+myClientProcessor?: MyClientProcessor
+
+ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId) && eventSource) {
+        this.myClientProcessor = new MyClientProcessor();
+        this.myClientProcessor.initialize(eventSource);
+    }  
+    
+    try {
+        let requestId: string = uuidv4();
+
+        let client: Client = {
+            requestId: requestId,
+            exec: async () => {
+                const res = await this.weatherService.getWeatherForecast();
+
+                return res;
+            },
+            onCompleted: async (data: any) => {
+                console.log("Webhook data: ", data);
+                console.log("Webhook response: ", data.response);
+                this.forecast.set(data.response);
+            }
+        };
+
+        if (this.myClientProcessor)
+            this.myClientProcessor.addClient(client);      
+    } catch (err) {
+        console.log('Failed to fetch weather data', err);
+    } finally {
+    }
+}
+```
+
+[Sample](/angular-distributedweb-client-demo/client)
+
 ## Screenshots
 
 ### Client
@@ -265,6 +328,10 @@ useEffect(() => {
 ### ReactJS Client
 
 ![ReactJS Client](Images/ReactJSClient.png)
+
+### Angular Client
+
+![Angular Client](Images/AngularClient.png)
 
 ### API
 
@@ -281,3 +348,7 @@ useEffect(() => {
 ## Sample ReactJS based system
 
 ![ReactJS](Images/ReactJS.png)
+
+## Sample Angular based system
+
+![Angular](Images/Angular.png)

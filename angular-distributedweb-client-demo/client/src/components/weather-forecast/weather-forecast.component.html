@@ -1,0 +1,35 @@
+<div class="centerMe">
+  <h2>Weather Forecast</h2>
+</div>
+<div style="padding: '20px'; font-family: 'sans-serif'" class="container">    
+    <div class='row'>
+        <div class='col-3'>
+            <p><strong>Date</strong></p>
+          </div>
+          <div class='col-3'>
+            <p><strong>Temperature °C</strong></p>
+          </div>
+          <div class='col-3'>
+            <p><strong>Temperature °F</strong></p>
+          </div>
+          <div class='col-3'>
+            <p><strong>Summary</strong></p>
+          </div>
+    </div>
+    @for (f of forecast(); track $index) {
+        <div class='row'>
+            <div class='col-3'>
+                <p>{{f.date}}</p>
+              </div>
+              <div class='col-3'>
+                <p>{{f.temperatureC}}</p>
+              </div>
+              <div class='col-3'>
+                <p>{{f.temperatureF}}</p>
+              </div>
+              <div class='col-3'>
+                <p>{{f.summary}}</p>
+              </div> 
+        </div>
+      }
+</div>
