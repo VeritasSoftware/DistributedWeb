@@ -16,9 +16,9 @@ The Distributed Web Client gets the response from the separate process via a web
 
 ### Advantages of Distributed Web Architecture:
 
-- The web server is not responsible for processing the request. It only receives the request and sends it to a separate process for processing.
+- The web server (API) is not responsible for processing the request. It only receives the request and sends it to a separate process (Processing Instance) for processing.
 - The separate process can be scaled independently of the web server. This means that you can have multiple instances of the separate process running, and the web server can send requests to any of them.
-- API is free to process more requests while the separate process is processing the request. This means that the web server can handle more requests concurrently, increasing throughput.
+- The web server is free to process more requests while the separate process is processing the request. This means that the web server can handle more requests concurrently, increasing throughput.
 - In case of a failure in the separate process, the web server can retry the request or send it to another instance of the separate process. This means that the web server can handle failures in the separate process without affecting the client.
 - The separate process can be deployed on a different machine or in a different environment.
 - The separate process can be implemented in any technology.
