@@ -20,11 +20,12 @@ The Distributed Web Client gets the response from the separate process via a web
 - The separate process can be scaled independently of the web server. This means that you can have multiple instances of the separate process running, and the web server can send requests to any of them.
 - API is free to process more requests while the separate process is processing the request. This means that the web server can handle more requests concurrently, increasing throughput.
 - In case of a failure in the separate process, the web server can retry the request or send it to another instance of the separate process. This means that the web server can handle failures in the separate process without affecting the client.
-- The separate process can be deployed on a different machine or in a different environment. 
+- The separate process can be deployed on a different machine or in a different environment.
+- The separate process can be implemented in any technology.
 - The separate process can be restarted or updated without affecting the web server. This means that you can deploy new versions of the separate process without having to restart the web server.
 - The separate process can be monitored and managed independently of the web server. This means that you can have different monitoring and management tools for the web server and the separate process.
 
-You can use any other communication mechanism (e.g., message queues, http call, etc.) to communicate between the web server and the separate process. 
+You can use any other communication mechanism (e.g., http, message queues, socket etc.) to communicate between the web server and the separate process. 
 
 The `ServersProcessor` class is responsible for processing the requests in the separate process called the `Processing Instance`.
 
