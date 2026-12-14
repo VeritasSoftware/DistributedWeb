@@ -29,6 +29,8 @@ You can use any other communication mechanism (e.g., http, message queues, socke
 
 The `ServersProcessor` class is responsible for processing the requests in the separate process called the `Processing Instance`.
 
+It does the processing on a Thread, so the call to the Processing Instance finishes after kicking off the Thread.
+
 The `ResponseId` is used to correlate the request and response. The API web server sends the request to the Processing Instance with a unique responseId. 
 
 The Processing Instance processes the request and sends back the response with the same responseId.
