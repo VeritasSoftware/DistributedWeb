@@ -97,11 +97,14 @@ internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
 ### Processing instance setup
 
 ```csharp
-builder.Services.AddServer();
+builder.Services.AddProcessingInstance(settings => 
+{
+    settings.Webhook.Url = "https://localhost:8080/webhook/";
+});
 ```
 
 ```csharp
-app.UseServer();
+app.UseProcessingInstance();
 ```
 
 Process the request in the separate process:
