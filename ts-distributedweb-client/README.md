@@ -2,7 +2,15 @@
 
 `ts-distributedweb-client` is the client library for the **Distributed Web Architecture**, supporting both **ReactJS** and **Angular** applications. It enables your frontend clients to make asynchronous, non-blocking requests to a distributed web API and receive real-time processing results via Webhooks / Server-Sent Events (SSE).
 
-![Distributed Web Architecture](ReactJS.png)
+## Architecture
+
+### ReactJS
+
+![ReactJS](../Images/ReactJS.png?raw=true)
+
+### Angular
+
+![Angular](../Images/Angular.png?raw=true)
 
 ---
 
@@ -196,25 +204,15 @@ export interface Client {
 
 ---
 
-## Architectures
-
-### ReactJS
-
-[ReactJS](../Images/ReactJS.png?raw=true)
-
-### Angular
-
-[Angular](../Images/Angular.png?raw=true)
-
 ## Usage
 
 ### ReactJS app
 
-[ReactJS](../Images/ReactJSClient.png?raw=true)
+![ReactJS](../Images/ReactJSClient.png?raw=true)
 
 ## Angular app
 
-[Angular](../Images/AngularClient.png?raw=true)
+![Angular](../Images/AngularClient.png?raw=true)
 
 ## 📄 License
 
