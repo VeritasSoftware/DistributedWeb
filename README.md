@@ -13,8 +13,8 @@
 - [Overview](#-overview)
 - [Key Advantages](#-key-advantages)
 - [System Setup Guide](#-system-setup-guide)
-  - [1. API Setup (.NET)](#1-api-setup--net-)
-  - [2. Processing Instance Setup (.NET)](#2-processing-instance-setup--net-)
+  - [1. API Setup (.NET)](#1-api-setup-net)
+  - [2. Processing Instance Setup (.NET)](#2-processing-instance-setup-net)
   - [3. Client Setup (.NET)](#3-client-setup-net)
   - [4. ReactJS Client Setup](#4-reactjs-client-setup)
   - [5. Angular Client Setup](#5-angular-client-setup)
@@ -56,7 +56,7 @@ In a **Distributed Web Architecture**:
 
 ## 🚀 System Setup Guide
 
-### 1. API Setup
+### 1. API Setup (.NET)
 
 Add a reference to `DistributedWeb.Server` in your web server project and configure it in `Program.cs`:
 
@@ -104,7 +104,7 @@ internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
 
 ---
 
-### 2. Processing Instance Setup
+### 2. Processing Instance Setup (.NET)
 
 Configure the processing instance service:
 
@@ -120,6 +120,7 @@ app.UseProcessingInstance();
 ```
 
 #### Process Request in Separate Process:
+
 ```csharp
 app.MapGet("{responseId}/process", (string responseId) =>
 {
