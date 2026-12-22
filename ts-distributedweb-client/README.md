@@ -204,7 +204,7 @@ export interface Client {
 
 ---
 
-## Usage
+## Demo
 
 ### ReactJS app
 
