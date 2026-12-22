@@ -1,58 +1,61 @@
 # Distributed Web Architecture
 
-Distributed Web Architecture is a `design pattern` that separates the web server from the processing of requests.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![NuGet](https://img.shields.io/badge/NuGet-DistributedWeb-blue)](https://www.nuget.org/)
+[![NPM](https://img.shields.io/badge/NPM-ts--distributedweb--client-red)](https://www.npmjs.com/)
 
-Normally, your request to an API is handled by a web server. The web server receives the request, processes it, and sends back a response.
+**Distributed Web Architecture** is a high-performance design pattern that separates the web server (API gateway) from heavy backend request processing, maximizing throughput, scalability, and fault tolerance.
 
-All of this is done in a single process. The web server is responsible for handling the request, processing it, and sending back a response.
+---
 
-A Distributed Web API receives a request & sends it to a separate process for processing. The separate process is responsible for handling the request, processing it, and sending back a response directly to the client.
+## 📖 Table of Contents
 
-This leaves the API free to process more requests increasing the throughput.
+- [Overview](#-overview)
+- [How It Works](#-how-it-works)
+- [Key Advantages](#-key-advantages)
+- [System Setup Guide](#-system-setup-guide)
+  - [1. API Setup (.NET)](#1-api-setup-net)
+  - [2. Processing Instance Setup (.NET)](#2-processing-instance-setup-net)
+  - [3. Client Setup (.NET)](#3-client-setup-net)
+  - [4. ReactJS Client Setup](#4-reactjs-client-setup)
+  - [5. Angular Client Setup](#5-angular-client-setup)
+- [Architecture Diagrams & Screenshots](#-architecture-diagrams--screenshots)
+
+---
+
+## 🔍 Overview
+
+Normally, a traditional web request to an API is handled entirely within a single process: the web server receives, processes, and responds to the request synchronously.
+
+In a **Distributed Web Architecture**:
+1. The **API Web Server** receives the request and immediately dispatches it to a separate **Processing Instance** (via HTTP, message queues, sockets, etc.).
+2. The API is instantly freed up to accept and handle more incoming requests, dramatically increasing concurrency and system throughput.
+3. The separate **Processing Instance** handles the heavy lifting on a background thread and sends the completed response directly back to the client via a **Webhook** or **Server-Sent Events (SSE)**.
 
 ![Distributed Web Architecture](Images/DWA.png)
 
-The Distributed Web Client gets the response from the separate process via a web hook and fires an event to notify the client that the request has been processed.
+---
 
-### Advantages of Distributed Web Architecture:
+## 🌟 Key Advantages
 
-- The web server (API) is not responsible for processing the request. It only receives the request and sends it to a separate process (Processing Instance) for processing.
-- The separate process can be scaled independently of the web server. This means that you can have multiple instances of the separate process running, and the web server can send requests to any of them.
-- The web server is free to process more requests while the separate process is processing the request. This means that the web server can handle more requests concurrently, increasing throughput.
-- In case of a failure in the separate process, the web server can retry the request or send it to another instance of the separate process. This means that the web server can handle failures in the separate process without affecting the client.
-- The separate process can be deployed on a different machine or in a different environment.
-- The separate process can be implemented in any technology.
-- The separate process can be restarted or updated without affecting the web server. This means that you can deploy new versions of the separate process without having to restart the web server.
-- The separate process can be monitored and managed independently of the web server. This means that you can have different monitoring and management tools for the web server and the separate process.
+### Distributed Web Architecture
+- **Maximized Throughput**: The API server never blocks on heavy business logic; it only dispatches and returns.
+- **Independent Scaling**: Scale processing instances up or down independently based on computational load.
+- **Fault Isolation & Retries**: If a processing instance fails, the API can retry or route the request to a healthy instance without affecting the client connection.
+- **Technology Agnostic**: Processing instances can be written in any language or technology stack.
+- **Zero-Downtime Updates**: Restart or deploy new versions of processing instances without restarting the API web server.
 
-You can use any other communication mechanism (e.g., http, message queues, socket etc.) to communicate between the web server and the separate process. 
+### Distributed Web Client
+- **Non-Blocking Execution**: Clients do not block while waiting for backend processing to complete.
+- **Concurrent Request Handling**: Clients can fire multiple asynchronous requests simultaneously and handle responses as they arrive via webhooks/SSE.
 
-The `ServersProcessor` class is responsible for processing the requests in the separate process called the `Processing Instance`.
+---
 
-It does the processing on a Thread, so the call to the Processing Instance finishes after kicking off the Thread.
+## 🚀 System Setup Guide
 
-The `ResponseId` is used to correlate the request and response. The API web server sends the request to the Processing Instance with a unique responseId. 
+### 1. API Setup
 
-The Processing Instance processes the request and sends back the response with the same responseId.
-
-The Processing Instance sends it to a `web hook` running on the client.
-
-You can implement your own mechanism to send the ResponseId & parameters to the Processing Instance (e.g., message queue, http call, socket, shared memory etc.).
-
-Implement interface `IProcessingInstanceDispatcher` to send your ResponseId to the Processing Instance.
-
-### Advantages of Distributed Web Client:
-
-- The client does not wait for the request to be processed by the API. So, the client can continue to do other work while the request is being processed.
-- The client can handle multiple requests concurrently, as it does not block while waiting for a response.
-
-## How to use Distributed Web
-
-### API setup
-
-Setup the Distributed Web API in your web server project by adding the following code to your `Program.cs` file:
-
-Add a reference to the `DistributedWeb.Server` project in your web server project.
+Add a reference to `DistributedWeb.Server` in your web server project and configure it in `Program.cs`:
 
 ```csharp
 builder.Services.AddServer();
@@ -62,8 +65,7 @@ builder.Services.AddServer();
 app.UseServer();
 ```
 
-Sample endpoint:
-
+#### Sample API Endpoint:
 ```csharp
 app.MapGet("weatherforecast", async ([FromServices] IServers servers) =>
 {
@@ -80,13 +82,14 @@ app.MapGet("weatherforecast", async ([FromServices] IServers servers) =>
 .WithName("GetWeatherForecast");
 ```
 
+#### Dispatcher Implementation:
 ```csharp
 internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
 {
     public async Task DispatchAsync(string responseId)
     {
-        // You send the responseId & other request parameters to the Processing Instance
-        // via message queue, http call etc.
+        // Send the responseId and parameters to the Processing Instance 
+        // via HTTP, Message Queue, gRPC, Sockets, etc.
         using HttpClient httpClient = new HttpClient();
         var response = await httpClient.GetAsync($"https://localhost:7208/{responseId}/process");
         response.EnsureSuccessStatusCode();
@@ -94,7 +97,11 @@ internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
 }
 ```
 
-### Processing instance setup
+---
+
+### 2. Processing Instance Setup
+
+Configure the processing instance service:
 
 ```csharp
 builder.Services.AddProcessingInstance(settings => 
@@ -107,8 +114,7 @@ builder.Services.AddProcessingInstance(settings =>
 app.UseProcessingInstance();
 ```
 
-Process the request in the separate process:
-
+#### Process Request in Separate Process:
 ```csharp
 app.MapGet("{responseId}/process", (string responseId) =>
 {
@@ -121,39 +127,33 @@ app.MapGet("{responseId}/process", (string responseId) =>
         {
             app.Logger.LogInformation($"Instance: Processing request for ResponseId: {responseId}");
             var forecast = Enumerable.Range(1, 5).Select(index =>
-            new WeatherForecast
-            (
-                DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                Random.Shared.Next(-20, 55),
-                summaries[Random.Shared.Next(summaries.Length)]
-            ))
-            .ToArray();
-            var response = new ApiResponse
+                new WeatherForecast(
+                    DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+                    Random.Shared.Next(-20, 55),
+                    summaries[Random.Shared.Next(summaries.Length)]
+                )).ToArray();
+
+            return new ApiResponse
             {
                 ResponseId = responseId,
                 Response = forecast
             };
-            
-            app.Logger.LogInformation($"Instance: Sending response for ResponseId: {responseId}");
-            return response;
         }
     };
 
     var serversProcessor = app.Services.GetRequiredService<IServersProcessor>();
-
     serversProcessor.ProcessServerAsync(server);
-
-    app.Logger.LogInformation($"Instance: Processing server with ResponseId: {responseId}");
 
     return Results.Ok(responseId);
 })
 .WithName("GetWeatherForecast");
 ```
-### Client setup
 
-Add a reference to the `DistributedWeb.Client` project in your client project.
+---
 
-Setup the Distributed Web Client in your client project by adding the following code to your `Program.cs` file:
+### 3. Client Setup (.NET)
+
+Add a reference to `DistributedWeb.Client` in your .NET client project:
 
 ```csharp
 builder.Services.AddClient();
@@ -163,69 +163,48 @@ builder.Services.AddClient();
 app.UseClient();
 ```
 
-Make a client request:
-
+#### Making a Request:
 ```csharp
 var clients = host.Services.GetRequiredService<IClients>();
-
-var _requestId = Guid.NewGuid();
+var requestId = Guid.NewGuid();
 
 var client = new Client
 {
-    RequestId = _requestId.ToString(),
+    RequestId = requestId.ToString(),
     Exec = async () =>
     {
-        // Call the server API to get the response for the requestId
-        using var client = new HttpClient();
-        Console.WriteLine($"Executing request with RequestId: {_requestId.ToString()}");
-        var response = await client.GetAsync($"https://localhost:7062/weatherforecast");
+        using var httpClient = new HttpClient();
+        Console.WriteLine($"Executing request with RequestId: {requestId}");
+        var response = await httpClient.GetAsync($"https://localhost:7062/weatherforecast");
         var responseContent = await response.Content.ReadAsStringAsync();
-        Console.WriteLine($"Response received for RequestId: {_requestId.ToString()}, Response: {responseContent}");
-        var result = JsonSerializer.Deserialize<string>(responseContent);
-        return result;
+        return JsonSerializer.Deserialize<string>(responseContent);
     },
     OnCompleted = async (apiResponse) =>
     {
-        var options = new JsonSerializerOptions
-        {
-            WriteIndented = true
-        };
-        Console.WriteLine($"OnCompleted...ResponseId: {apiResponse.ResponseId}, Response: {JsonSerializer.Serialize(apiResponse.Response, options)}");
+        var options = new JsonSerializerOptions { WriteIndented = true };
+        Console.WriteLine($"OnCompleted... ResponseId: {apiResponse.ResponseId}, Response: {JsonSerializer.Serialize(apiResponse.Response, options)}");
         await Task.CompletedTask;
     }
 };
 
-Console.WriteLine($"Adding client with RequestId: {client.RequestId}");
-
 clients.Add(client);
 ```
 
-### ReactJS client setup
+---
 
-#### Create Webhook Server
+### 4. ReactJS Client Setup
 
-Add package `ts-distributedweb-client-webhook` to your Webhook server project.
+1. **Install Packages**:
+   - Webhook server package: `ts-distributedweb-client-webhook`
+   - Client library package: `ts-distributedweb-client`
 
-Then, start the server.
-
-[Sample](/react-distributedweb-client-demo/webhook)
-
-#### Create ReactJS component
-
-Add package `ts-distributedweb-client` to your ReactJS project.
-
-To use the client, write code like below in your `component`:
-
+2. **React Component Implementation**:
 ```typescript
-import {Client, MyClientProcessor} from 'ts-distributedweb-client';
-
+import { Client, MyClientProcessor } from 'ts-distributedweb-client';
 import { getWeatherForecast } from '../services/weatherService';
 import { eventSource } from '../globals';
-```
 
-```typescript
 let myClientProcessor: MyClientProcessor = new MyClientProcessor();
-
 myClientProcessor.initialize(eventSource);
 
 useEffect(() => {
@@ -237,7 +216,6 @@ useEffect(() => {
                 requestId: requestId,
                 exec: async () => {
                     const res = await getWeatherForecast();
-  
                     return res;
                 },
                 onCompleted: async (data: any) => {
@@ -259,36 +237,23 @@ useEffect(() => {
 }, []);
 ```
 
-[Sample](/react-distributedweb-client-demo/client)
+---
 
-### Angular client setup
+### 5. Angular Client Setup
 
-#### Create Webhook Server
+1. **Install Packages**:
+   - Webhook server package: `ts-distributedweb-client-webhook`
+   - Client library package: `ts-distributedweb-client`
 
-Add package `ts-distributedweb-client-webhook` to your Webhook server project.
-
-Then, start the server.
-
-[Sample](/angular-distributedweb-client-demo/webhook)
-
-#### Create Angular component
-
-Add package `ts-distributedweb-client` to your ReactJS project.
-
-To use the client, write code like below in your `component`:
-
+2. **Angular Component Implementation**:
 ```typescript
 import { Client, MyClientProcessor } from 'ts-distributedweb-client';
-
-import { WeatherForecast } from '../../models/WeatherForecast'
+import { WeatherForecast } from '../../models/WeatherForecast';
 import { WeatherService } from '../../services/weather-service.service';
 import { eventSource } from '../../globals';
-```
 
-```typescript
 forecast = signal<WeatherForecast[]>([]);
-
-myClientProcessor?: MyClientProcessor
+myClientProcessor?: MyClientProcessor;
 
 ngOnInit(): void {
     if (isPlatformBrowser(this.platformId) && eventSource) {
@@ -303,7 +268,6 @@ ngOnInit(): void {
             requestId: requestId,
             exec: async () => {
                 const res = await this.weatherService.getWeatherForecast();
-
                 return res;
             },
             onCompleted: async (data: any) => {
@@ -313,47 +277,57 @@ ngOnInit(): void {
             }
         };
 
-        if (this.myClientProcessor)
+        if (this.myClientProcessor) {
             this.myClientProcessor.addClient(client);      
+        }
     } catch (err) {
         console.log('Failed to fetch weather data', err);
-    } finally {
     }
 }
 ```
 
-[Sample](/angular-distributedweb-client-demo/client)
+---
 
-## Screenshots
+## 📷 Architecture Diagrams & Screenshots
 
-### Client
+### Architecture & Systems
 
-![Client](Images/Client.png)
-
-### ReactJS Client
-
-![ReactJS Client](Images/ReactJSClient.png)
-
-### Angular Client
-
-![Angular Client](Images/AngularClient.png)
-
-### API
-
-![API](Images/Server.png)
-
-### Processing Instance
-
-![Processing Instance](Images/ProcessingInstance.png)
-
-## Sample Azure based system
+**Azure Deployment**: 
 
 ![Azure](Images/Azure.png)
 
-## Sample ReactJS based system
+**ReactJS System**: 
 
 ![ReactJS](Images/ReactJS.png)
 
-## Sample Angular based system
+**Angular System**: 
 
 ![Angular](Images/Angular.png)
+
+### Component Screenshots
+
+**Client**: 
+
+![Client](Images/Client.png)
+
+**ReactJS Client**: 
+
+![ReactJS Client](Images/ReactJSClient.png)
+
+**Angular Client**: 
+
+![Angular Client](Images/AngularClient.png)
+
+**API Server**: 
+
+![API](Images/Server.png)
+
+**Processing Instance**: 
+
+![Processing Instance](Images/ProcessingInstance.png)
+
+---
+
+## 📄 License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
