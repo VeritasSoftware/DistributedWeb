@@ -210,9 +210,13 @@ export interface Client {
 
 ![ReactJS](../Images/ReactJSClient.png?raw=true)
 
+[Demo](../react-distributedweb-client-demo?raw=true)
+
 ## Angular app
 
 ![Angular](../Images/AngularClient.png?raw=true)
+
+[Demo](../angular-distributedweb-client-demo?raw=true)
 
 ## 📄 License
 
