@@ -28,9 +28,9 @@
 Normally, a traditional web request to an API is handled entirely within a single process: the web server receives, processes, and responds to the request synchronously.
 
 In a **Distributed Web Architecture**:
-1. The **API Web Server** receives the request and immediately dispatches it to a separate **Processing Instance** (via HTTP, message queues, sockets, etc.).
+1. The **API Web Server** receives the request and immediately dispatches it to a separate **Processing Instance** (via HTTP, message queues, sockets, shared memory etc.).
 2. The API is instantly freed up to accept and handle more incoming requests, dramatically increasing concurrency and system throughput.
-3. The separate **Processing Instance** handles the heavy lifting on a background thread and sends the completed response directly back to the client via a **Webhook** or **Server-Sent Events (SSE)**.
+3. The separate **Processing Instance** handles the heavy lifting on a background thread and sends the completed response directly back to the client via a **Webhook** and **Server-Sent Events (SSE)**.
 
 ![Distributed Web Architecture](Images/DWA.png)
 
