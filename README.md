@@ -4,7 +4,7 @@
 [![NuGet](https://img.shields.io/badge/NuGet-DistributedWeb-blue)](https://www.nuget.org/)
 [![NPM](https://img.shields.io/badge/NPM-ts--distributedweb--client-red)](https://www.npmjs.com/)
 
-**Distributed Web Architecture** is a high-performance design pattern that separates the web server (API gateway) from heavy backend request processing, maximizing throughput, scalability, and fault tolerance.
+**Distributed Web Architecture** is a high-performance design pattern that separates the API web server from heavy backend request processing, maximizing throughput, scalability, and fault tolerance.
 
 ---
 
