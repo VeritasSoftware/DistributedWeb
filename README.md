@@ -37,7 +37,7 @@ The Processing Instance processes the request and sends back the response with t
 
 The Processing Instance sends it to a `web hook` running on the client.
 
-You can implement your own mechanism to send the ResponseId to the Processing Instance (e.g., message queue, http call, etc.).
+You can implement your own mechanism to send the ResponseId & parameters to the Processing Instance (e.g., message queue, http call, socket, shared memory etc.).
 
 Implement interface `IProcessingInstanceDispatcher` to send your ResponseId to the Processing Instance.
 
