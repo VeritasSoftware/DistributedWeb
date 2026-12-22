@@ -11,11 +11,10 @@
 ## 📖 Table of Contents
 
 - [Overview](#-overview)
-- [How It Works](#-how-it-works)
 - [Key Advantages](#-key-advantages)
 - [System Setup Guide](#-system-setup-guide)
-  - [1. API Setup (.NET)](#1-api-setup-net)
-  - [2. Processing Instance Setup (.NET)](#2-processing-instance-setup-net)
+  - [1. API Setup (.NET)](#1-api-setup--net-)
+  - [2. Processing Instance Setup (.NET)](#2-processing-instance-setup--net-)
   - [3. Client Setup (.NET)](#3-client-setup-net)
   - [4. ReactJS Client Setup](#4-reactjs-client-setup)
   - [5. Angular Client Setup](#5-angular-client-setup)
