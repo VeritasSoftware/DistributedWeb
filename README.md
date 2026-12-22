@@ -34,7 +34,7 @@ In a **Distributed Web Architecture**:
 
 ![Distributed Web Architecture](Images/DWA.png)
 
-[Table of Contents](#table-of-contents)
+[Table of Contents](#-table-of-contents)
 
 ---
 
@@ -51,7 +51,7 @@ In a **Distributed Web Architecture**:
 - **Non-Blocking Execution**: Clients do not block while waiting for backend processing to complete.
 - **Concurrent Request Handling**: Clients can fire multiple asynchronous requests simultaneously and handle responses as they arrive via webhooks/SSE.
 
-[Table of Contents](#table-of-contents)
+[Table of Contents](#-table-of-contents)
 
 ---
 
@@ -101,7 +101,7 @@ internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
 }
 ```
 
-[Table of Contents](#table-of-contents)
+[Table of Contents](#-table-of-contents)
 
 ---
 
@@ -155,7 +155,7 @@ app.MapGet("{responseId}/process", (string responseId) =>
 .WithName("GetWeatherForecast");
 ```
 
-[Table of Contents](#table-of-contents)
+[Table of Contents](#-table-of-contents)
 
 ---
 
@@ -198,7 +198,7 @@ var client = new Client
 clients.Add(client);
 ```
 
-[Table of Contents](#table-of-contents)
+[Table of Contents](#-table-of-contents)
 
 ---
 
@@ -247,7 +247,7 @@ useEffect(() => {
 }, []);
 ```
 
-[Table of Contents](#table-of-contents)
+[Table of Contents](#-table-of-contents)
 
 ---
 
@@ -298,7 +298,7 @@ ngOnInit(): void {
 }
 ```
 
-[Table of Contents](#table-of-contents)
+[Table of Contents](#-table-of-contents)
 
 ---
 
@@ -340,7 +340,7 @@ ngOnInit(): void {
 
 ![Processing Instance](Images/ProcessingInstance.png)
 
-[Table of Contents](#table-of-contents)
+[Table of Contents](#-table-of-contents)
 
 ---
 
@@ -348,4 +348,4 @@ ngOnInit(): void {
 
 Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
 
-[Table of Contents](#table-of-contents)
+[Table of Contents](#-table-of-contents)
