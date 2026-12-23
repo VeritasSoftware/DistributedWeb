@@ -7,6 +7,6 @@
 
     public class Webhook
     {
-        public string? Url { get; set; }
+        public string[]? Urls { get; set; }
     }
 }

@@ -111,13 +111,15 @@ Configure the processing instance service:
 ```csharp
 builder.Services.AddProcessingInstance(settings => 
 {
-    settings.Webhook.Url = "https://localhost:8080/webhook/";
+    settings.Webhook.Urls = new[] { "https://localhost:8080/webhook/" };
 });
 ```
 
 ```csharp
 app.UseProcessingInstance();
 ```
+
+Each Processing Instance can send the reponse to multiple webhooks.
 
 #### Process Request in Separate Process:
 
@@ -164,7 +166,10 @@ app.MapGet("{responseId}/process", (string responseId) =>
 Add a reference to `DistributedWeb.Client` in your .NET client project:
 
 ```csharp
-builder.Services.AddClient();
+builder.Services.AddClient(settings =>
+{
+    settings.WebhookUrl = "http://localhost:8080/receiver/";
+});
 ```
 
 ```csharp

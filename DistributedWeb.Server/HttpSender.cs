@@ -22,10 +22,13 @@ namespace DistributedWeb.Server
         {
             using var client = new HttpClient();
 
-            //await client.PostAsJsonAsync("http://localhost:8080/receiver/", response);
-            //await client.PostAsJsonAsync("https://localhost:8080/webhook/", response);
-
-            await client.PostAsJsonAsync(_settings.Webhook.Url, response);
+            if (_settings.Webhook.Urls != null)
+            {
+                foreach (var url in _settings.Webhook.Urls)
+                {
+                    await client.PostAsJsonAsync(url, response);
+                }
+            }                        
         }
     }
 }

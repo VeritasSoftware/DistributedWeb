@@ -8,6 +8,6 @@ namespace DistributedWeb.Client
         event Func<ApiResponse, Task>? OnReceived;
 
         void Dispose();
-        Task StartWebhookServer(string baseUrl = "http://localhost:8080/receiver/");
+        Task StartWebhookServer();
     }
 }

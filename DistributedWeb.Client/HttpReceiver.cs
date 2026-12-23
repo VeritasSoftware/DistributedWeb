@@ -11,12 +11,15 @@ namespace DistributedWeb.Client
     {
         private Thread? _thread;
         private HttpListener? _listener;
+
+        private readonly ClientSettings _clientSettings;
         private readonly ILogger<HttpReceiver>? _logger;
 
         public event Func<ApiResponse, Task>? OnReceived;
 
-        public HttpReceiver(ILogger<HttpReceiver>? logger = null)
+        public HttpReceiver(ClientSettings clientSettings, ILogger<HttpReceiver>? logger = null)
         {
+            _clientSettings = clientSettings;
             _logger = logger;
         }
 
@@ -30,11 +33,11 @@ namespace DistributedWeb.Client
             }
         }
 
-        public async Task StartWebhookServer(string baseUrl = "http://localhost:8080/receiver/")
+        public async Task StartWebhookServer()
         {
             _listener = new HttpListener();
 
-            _listener.Prefixes.Add(baseUrl);
+            _listener.Prefixes.Add(_clientSettings.WebhookUrl);
             _listener.Start();
 
             Console.WriteLine("Http receiver running...");

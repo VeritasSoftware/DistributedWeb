@@ -7,7 +7,10 @@ Console.WriteLine("Hello, from Client!");
 
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddClient();
+builder.Services.AddClient(settings =>
+{
+    settings.WebhookUrl = "http://localhost:8080/receiver/";
+});
 
 var host = builder.Build();
 
