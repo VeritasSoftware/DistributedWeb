@@ -1,4 +1,4 @@
-# Distributed Web Client SDK (`ts-distributedweb-client`)
+# Distributed Web Client SDK
 
 `ts-distributedweb-client` is the client library for the **Distributed Web Architecture**, supporting both **ReactJS** and **Angular** applications. It enables your frontend clients to make asynchronous, non-blocking requests to a distributed web API and receive real-time processing results via Webhooks / Server-Sent Events (SSE).
 
