@@ -1,4 +1,5 @@
-﻿using System.Net.Http;
+﻿using System;
+using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 
@@ -12,21 +13,21 @@ namespace DistributedWeb.Server
     public class HttpSender : IHttpSender
     {
         private readonly ProcessingInstanceSettings _settings;
+        private readonly IHttpService _httpService;
 
-        public HttpSender(ProcessingInstanceSettings settings)
+        public HttpSender(ProcessingInstanceSettings settings, IHttpService httpService)
         {
+            _httpService = httpService;
             _settings = settings;
         }
         
         public async Task SendAsync<T>(T response)
         {
-            using var client = new HttpClient();
-
             if (_settings.Webhook.Urls != null)
             {
                 foreach (var url in _settings.Webhook.Urls)
                 {
-                    await client.PostAsJsonAsync(url, response);
+                    await _httpService.Client.PostAsJsonAsync(url, response);
                 }
             }                        
         }

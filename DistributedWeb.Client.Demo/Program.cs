@@ -5,11 +5,11 @@ using DistributedWeb.Client;
 
 Console.WriteLine("Hello, from Client!");
 
-var builder = Host.CreateApplicationBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddClient(settings =>
 {
-    settings.WebhookUrl = "http://localhost:8080/receiver/";
+    settings.WebhookUrlRoute = "/webhook";
 });
 
 var host = builder.Build();

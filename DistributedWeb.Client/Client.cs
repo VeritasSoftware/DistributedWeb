@@ -1,7 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
-using System;
 using System.Collections.Concurrent;
-using System.Threading.Tasks;
 
 namespace DistributedWeb.Client
 {
@@ -24,7 +22,7 @@ namespace DistributedWeb.Client
             _clients = clients;
             clientsProcessor.OnClientProcessingCompleted += ClientsProcessor_OnClientProcessingCompleted;
             _logger = logger;
-            ReceiverBackgroundService.OnCompleted += ReceiverBackgroundService_OnCompleted;
+            WebhookServer.OnReceived += WebhookServer_OnReceived;
         }
 
         private async Task ClientsProcessor_OnClientProcessingCompleted(string requestId, string responseId)
@@ -33,16 +31,16 @@ namespace DistributedWeb.Client
             await Task.CompletedTask;
         }
 
-        private async Task ReceiverBackgroundService_OnCompleted(ApiResponse apiResponse)
+        private async Task WebhookServer_OnReceived(ApiResponse apiResponse)
         {
-            _logger?.LogInformation($"ReceiverBackgroundService_OnCompleted: Received ResponseId: {apiResponse.ResponseId}");
+            _logger?.LogInformation($"WebhookServer_OnReceived: Received ResponseId: {apiResponse.ResponseId}");
 
             if (apiResponse != null && _requestsBeingProcessed.TryGetValue(apiResponse.ResponseId, out var requestId))
             {
                 var client = _clients.Get(requestId);
                 if (client != null)
                 {
-                    _logger?.LogInformation($"ReceiverBackgroundService_OnCompleted: Invoking OnCompleted for RequestId: {requestId}");
+                    _logger?.LogInformation($"WebhookServer_OnReceived: Invoking OnCompleted for RequestId: {requestId}");
                     await client.OnCompleted?.Invoke(apiResponse);
                     _clients.Remove(requestId);
                     _requestsBeingProcessed.TryRemove(apiResponse.ResponseId, out _);

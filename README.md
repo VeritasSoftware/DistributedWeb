@@ -69,6 +69,7 @@ app.UseServer();
 ```
 
 #### Sample API Endpoint:
+
 ```csharp
 app.MapGet("weatherforecast", async ([FromServices] IServers servers) =>
 {
@@ -86,6 +87,7 @@ app.MapGet("weatherforecast", async ([FromServices] IServers servers) =>
 ```
 
 #### Dispatcher Implementation:
+
 ```csharp
 internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
 {
@@ -111,7 +113,7 @@ Configure the processing instance service:
 ```csharp
 builder.Services.AddProcessingInstance(settings => 
 {
-    settings.Webhook.Urls = new[] { "https://localhost:8080/webhook/" };
+    settings.Webhook.Urls = new[] { "https://localhost:7210/webhook/" };
 });
 ```
 
@@ -168,7 +170,7 @@ Add a reference to `DistributedWeb.Client` in your .NET client project:
 ```csharp
 builder.Services.AddClient(settings =>
 {
-    settings.WebhookUrl = "http://localhost:8080/receiver/";
+    settings.WebhookUrlRoute = "/webhook";
 });
 ```
 
@@ -177,6 +179,7 @@ app.UseClient();
 ```
 
 #### Making a Request:
+
 ```csharp
 var clients = host.Services.GetRequiredService<IClients>();
 var requestId = Guid.NewGuid();

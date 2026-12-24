@@ -2,6 +2,7 @@
 {
     public class ClientSettings
     {
-        public string WebhookUrl { get; set; } = string.Empty;
+        public string WebhookBaseUrl { get; set; } = string.Empty;
+        public string WebhookUrlRoute { get; set; } = string.Empty;
     }
 }

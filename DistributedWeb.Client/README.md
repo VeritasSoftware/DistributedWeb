@@ -1,4 +1,4 @@
-# Distributed Web .NET Client (`DistributedWeb.Client`)
+# Distributed Web .NET Client SDK
 
 [![NuGet](https://img.shields.io/badge/NuGet-DistributedWeb.Client-blue)](https://www.nuget.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -34,7 +34,7 @@ Register the client services in your `Program.cs` file:
 ```csharp
 builder.Services.AddClient(settings =>
 {
-    settings.WebhookUrl = "http://localhost:8080/receiver/";
+    settings.WebhookUrlRoute = "/webhook";
 });
 ```
 

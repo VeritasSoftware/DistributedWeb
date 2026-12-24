@@ -1,4 +1,4 @@
-# Distributed Web Server & Processing Instance (`DistributedWeb.Server`)
+# Distributed API Server & Processing Instance SDK
 
 [![NuGet](https://img.shields.io/badge/NuGet-DistributedWeb.Server-blue)](https://www.nuget.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -80,7 +80,7 @@ Configure the processing instance service in your backend worker/service project
 ```csharp
 builder.Services.AddProcessingInstance(settings => 
 {
-    settings.Webhook.Urls = new[] { "https://localhost:8080/webhook/" };
+    settings.Webhook.Urls = new[] { "https://localhost:7210/webhook/" };
 });
 ```
 

@@ -15,7 +15,7 @@ builder.Services.AddLogging(config =>
 
 builder.Services.AddProcessingInstance(settings => 
 {
-    settings.Webhook.Urls = new[] { "http://localhost:8080/receiver/" };
+    settings.Webhook.Urls = new[] { "https://localhost:7210/webhook/" };
     //settings.Webhook.Urls = new[] { "https://localhost:8080/webhook/" };
 });
 

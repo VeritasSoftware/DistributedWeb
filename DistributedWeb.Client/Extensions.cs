@@ -1,6 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using System;
+﻿using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace DistributedWeb.Client
 {
@@ -16,19 +16,22 @@ namespace DistributedWeb.Client
             services.AddSingleton<IClients, Clients>();
             services.AddSingleton<IClientsProcessor, ClientsProcessor>();
             services.AddSingleton<IMyClientProcessor, MyClientProcessor>();
-            services.AddSingleton<IHttpReceiver, HttpReceiver>();
-
-            services.AddHostedService<ReceiverBackgroundService>();
 
             return services;
         }
 
-        public static IHost UseClient(this IHost host)
+        public static IEndpointRouteBuilder UseClient(this IEndpointRouteBuilder app)
         {
-            var clients = host.Services.GetRequiredService<IClients>();
-            var clientsProcessor = host.Services.GetRequiredService<IClientsProcessor>();
-            var myClientsProcessor = host.Services.GetRequiredService<IMyClientProcessor>();
-            return host;
+            var clients = app.ServiceProvider.GetRequiredService<IClients>();
+            var clientsProcessor = app.ServiceProvider.GetRequiredService<IClientsProcessor>();
+            var myClientsProcessor = app.ServiceProvider.GetRequiredService<IMyClientProcessor>();
+
+            var settings = app.ServiceProvider.GetRequiredService<ClientSettings>();
+            var logger = app.ServiceProvider.GetRequiredService<ILogger<WebhookServer>>();
+
+            WebhookServer.StartWebhookServer(settings, app, logger);
+
+            return app;
         }
     }
 }

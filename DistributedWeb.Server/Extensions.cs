@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
+using System.Net.Http.Json;
 
 namespace DistributedWeb.Server
 {
@@ -18,6 +19,8 @@ namespace DistributedWeb.Server
             var settings = new ProcessingInstanceSettings();
 
             addSettings(settings);
+
+            services.AddHttpClient<IHttpService, HttpService>();
 
             services.AddSingleton(settings);
             services.AddSingleton<IServersProcessor, ServersProcessor>();
