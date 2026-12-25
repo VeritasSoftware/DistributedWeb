@@ -31,7 +31,7 @@ In a **Distributed Web Architecture**:
 2. The API is instantly freed up to accept and handle more incoming requests, dramatically increasing concurrency and system throughput.
 3. The separate **Processing Instance** handles the heavy lifting on a background thread and sends the completed response directly back to the client via a **Webhook** and **Server-Sent Events (SSE)**.
 
-![Distributed Web Architecture](Images/distributed_web_architecture-v2.gif)
+![Distributed Web Architecture](Images/distributed_web_architecture-v3.gif)
 
 [Table of Contents](#-table-of-contents)
 
