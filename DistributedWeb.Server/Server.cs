@@ -49,12 +49,14 @@ namespace DistributedWeb.Server
 
         public async Task ProcessServerAsync(Server server)
         {
-            if (server != null && server.Exec != null)
+            if (server == null || server.Exec == null || string.IsNullOrEmpty(server.ResponseId))
             {
-                var thread = new Thread(async () => await ProcessMeAsync(server));
-
-                thread.Start();
+                throw new ArgumentNullException($"{nameof(server)} or {nameof(server.Exec)} or {nameof(server.ResponseId)} is null.");
             }
+
+            var thread = new Thread(async () => await ProcessMeAsync(server));
+
+            thread.Start();
         }
     }
 
