@@ -28,7 +28,7 @@ namespace DistributedWeb.Server
             _logger = logger;
         }
 
-        public async Task ProcessMeAsync(Server server)
+        public async Task ProcessThreadAsync(Server server)
         {
             if (server != null && server.Exec != null)
             {
@@ -54,7 +54,7 @@ namespace DistributedWeb.Server
                 throw new ArgumentNullException($"{nameof(server)} or {nameof(server.Exec)} or {nameof(server.ResponseId)} is null.");
             }
 
-            var thread = new Thread(async () => await ProcessMeAsync(server));
+            var thread = new Thread(async () => await ProcessThreadAsync(server));
 
             thread.Start();
         }

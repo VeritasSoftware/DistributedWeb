@@ -44,7 +44,7 @@ namespace DistributedWeb.Server.Tests
                 Assert.Equal(5, ((WeatherForecast[])apiResponse.Response!).Count());
             };
 
-            await serversProcessor.ProcessMeAsync(server);
+            await serversProcessor.ProcessThreadAsync(server);
         }
 
         string[] summaries = new[]
