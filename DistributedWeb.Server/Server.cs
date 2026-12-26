@@ -28,6 +28,18 @@ namespace DistributedWeb.Server
             _logger = logger;
         }
 
+        public async Task ProcessServerAsync(Server server)
+        {
+            if (server == null || server.Exec == null || string.IsNullOrEmpty(server.ResponseId))
+            {
+                throw new ArgumentNullException($"{nameof(server)} or {nameof(server.Exec)} or {nameof(server.ResponseId)} is null.");
+            }
+
+            var thread = new Thread(async () => await ProcessThreadAsync(server));
+
+            thread.Start();
+        }
+
         public async Task ProcessThreadAsync(Server server)
         {
             if (server != null && server.Exec != null)
@@ -44,19 +56,7 @@ namespace DistributedWeb.Server
                 await _httpSender.SendAsync(apiResponse);
 
                 OnProcessingThreadCompleted?.Invoke(apiResponse);
-            }                
-        }
-
-        public async Task ProcessServerAsync(Server server)
-        {
-            if (server == null || server.Exec == null || string.IsNullOrEmpty(server.ResponseId))
-            {
-                throw new ArgumentNullException($"{nameof(server)} or {nameof(server.Exec)} or {nameof(server.ResponseId)} is null.");
             }
-
-            var thread = new Thread(async () => await ProcessThreadAsync(server));
-
-            thread.Start();
         }
     }
 
