@@ -5,7 +5,7 @@ namespace DistributedWeb.Server.Tests
     public class ServersProcessorTests
     {       
         [Fact]
-        public async Task ProcessMeAsync_Success()
+        public async Task ProcessThreadAsync_Success()
         {
             var httpSenderMock = new Mock<IHttpSender>();
             httpSenderMock.Setup(x => x.SendAsync(It.IsAny<ApiResponse>()))
