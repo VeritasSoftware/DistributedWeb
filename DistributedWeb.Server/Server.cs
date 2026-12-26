@@ -20,31 +20,41 @@ namespace DistributedWeb.Server
         private readonly IHttpSender _httpSender;
         private readonly ILogger<ServersProcessor>? _logger;
 
+        public event Func<ApiResponse, Task>? OnProcessingThreadCompleted;
+
         public ServersProcessor(IHttpSender httpSender, ILogger<ServersProcessor>? logger = null)
         {
             _httpSender = httpSender;
             _logger = logger;
         }
 
+        public async Task ProcessMeAsync(Server server)
+        {
+            if (server != null && server.Exec != null)
+            {
+                _logger?.LogInformation($"Processing server with ResponseId: {server.ResponseId}");
+                var result = await server.Exec();
+
+                _logger?.LogInformation($"Sending response for ResponseId: {server.ResponseId}");
+                var apiResponse = new ApiResponse
+                {
+                    ResponseId = server.ResponseId ?? string.Empty,
+                    Response = result
+                };
+                await _httpSender.SendAsync(apiResponse);
+
+                OnProcessingThreadCompleted?.Invoke(apiResponse);
+            }                
+        }
+
         public async Task ProcessServerAsync(Server server)
         {
-            var thread = new Thread(async () =>
+            if (server != null && server.Exec != null)
             {
-                if (server != null && server.Exec != null)
-                {
-                    _logger?.LogInformation($"Processing server with ResponseId: {server.ResponseId}");
-                    var result = await server.Exec();
+                var thread = new Thread(async () => await ProcessMeAsync(server));
 
-                    _logger?.LogInformation($"Sending response for ResponseId: {server.ResponseId}");
-                    await _httpSender.SendAsync(new ApiResponse
-                    {
-                        ResponseId = server.ResponseId ?? string.Empty,
-                        Response = result
-                    });
-                }
-            });
-
-            thread.Start();
+                thread.Start();
+            }
         }
     }
 

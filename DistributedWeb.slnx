@@ -6,6 +6,9 @@
     <Project Path="DistributedWeb.Client/DistributedWeb.Client.csproj" />
     <Project Path="DistributedWeb.Server/DistributedWeb.Server.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="DistributedWeb.Server.Tests/DistributedWeb.Server.Tests.csproj" Id="30ca9b85-0bc2-48f0-b30a-70ac7e371741" />
+  </Folder>
   <Project Path="DistributedWeb.Client.Demo/DistributedWeb.Client.Demo.csproj" />
   <Project Path="DistributedWeb.Server.Demo/DistributedWeb.Server.Demo.csproj" />
   <Project Path="DistributedWeb.Server.ProcessingInstance.Demo/DistributedWeb.Server.ProcessingInstance.Demo.csproj" />
