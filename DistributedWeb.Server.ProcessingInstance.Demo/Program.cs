@@ -67,6 +67,7 @@ app.MapGet("{responseId}/process", (string responseId) =>
 
     var serversProcessor = app.Services.GetRequiredService<IServersProcessor>();
 
+    // The processing happens on a thread. So, no blocking.
     serversProcessor.ProcessServerAsync(server);
 
     app.Logger.LogInformation($"Instance: Processing server with ResponseId: {responseId}");

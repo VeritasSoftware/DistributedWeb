@@ -152,6 +152,8 @@ app.MapGet("{responseId}/process", (string responseId) =>
     };
 
     var serversProcessor = app.Services.GetRequiredService<IServersProcessor>();
+
+    // The processing happens on a thread. So, no blocking.
     serversProcessor.ProcessServerAsync(server);
 
     return Results.Ok(responseId);
