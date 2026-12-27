@@ -64,14 +64,16 @@ namespace DistributedWeb.Client
         }
         public async Task ProcessClient(Client client)
         {
-            if (client != null && client.Exec != null)
+            if (client == null || client.Exec == null || string.IsNullOrEmpty(client.RequestId))
             {
-                var responseId = await client.Exec();
+                throw new ArgumentNullException($"{nameof(client)} or {nameof(client.Exec)} or {nameof(client.RequestId)} is null.");
+            }
 
-                if (OnClientProcessingCompleted != null)
-                {
-                    await OnClientProcessingCompleted(client.RequestId, responseId);
-                }
+            var responseId = await client.Exec();
+
+            if (OnClientProcessingCompleted != null)
+            {
+                await OnClientProcessingCompleted(client.RequestId, responseId);
             }
         }
     }
