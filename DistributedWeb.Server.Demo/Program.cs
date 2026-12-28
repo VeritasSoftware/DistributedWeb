@@ -62,7 +62,21 @@ app.MapGet("weatherforecast/{responseWebhookUrl}", async (string responseWebhook
     app.Logger.LogInformation($"API: Returning response for ResponseId: {responseId}");
     return Results.Ok(responseId);
 })
-.WithName("GetWeatherForecast");
+.WithName("GetWeatherForecast_WebhookUrl_InRequest");
+
+app.MapGet("weatherforecast", async ([FromServices] IServers servers) =>
+{
+    app.Logger.LogInformation("API: Received request for weather forecast.");
+
+    var responseId = Guid.NewGuid().ToString();
+
+    app.Logger.LogInformation($"API: Adding server with ResponseId: {responseId}");
+    await servers.AddAsync(responseId, new ProcessingInstanceDispatcher());
+
+    app.Logger.LogInformation($"API: Returning response for ResponseId: {responseId}");
+    return Results.Ok(responseId);
+})
+.WithName("GetWeatherForecast_WebhookUrl_InSettings");
 
 async Task DispatchAsync(DispatchData data)
 {
@@ -74,6 +88,18 @@ async Task DispatchAsync(DispatchData data)
 }
 
 app.Run();
+
+internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
+{
+    public async Task DispatchAsync(string responseId)
+    {
+        // You send the responseId & other request parameters to the Processing Instance
+        // via message queue, http call etc.
+        using HttpClient httpClient = new HttpClient();
+        var response = await httpClient.GetAsync($"https://localhost:7208/{responseId}/process");
+        response.EnsureSuccessStatusCode();
+    }
+}
 
 internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {

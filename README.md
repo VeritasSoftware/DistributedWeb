@@ -200,7 +200,10 @@ Either configure the Processing Instance with the response Webhook Url or send t
 
 ```csharp
 var clients = host.Services.GetRequiredService<IClients>();
+
 var requestId = Guid.NewGuid();
+
+var responseWebhookUrl = "https://localhost:7210/webhook";
 
 var client = new Client
 {
@@ -211,7 +214,7 @@ var client = new Client
         using var client = new HttpClient();
         Console.WriteLine($"Executing request with RequestId: {requestId.ToString()}");
         // Sending the response Webhook Url in the request
-        var response = await client.GetAsync($"https://localhost:7062/weatherforecast/{Uri.EscapeDataString("https://localhost:7210/webhook")}");
+        var response = await client.GetAsync($"https://localhost:7062/weatherforecast/{Uri.EscapeDataString(responseWebhookUrl)}");
         var responseContent = await response.Content.ReadAsStringAsync();
         Console.WriteLine($"Response received for RequestId: {requestId.ToString()}, Response: {responseContent}");
         var result = JsonSerializer.Deserialize<string>(responseContent);
