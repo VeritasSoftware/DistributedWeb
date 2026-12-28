@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+﻿using Microsoft.Extensions.Logging;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 
 namespace DistributedWeb.Server
@@ -12,11 +13,13 @@ namespace DistributedWeb.Server
     {
         private readonly ProcessingInstanceSettings _settings;
         private readonly IHttpService _httpService;
+        private readonly ILogger<HttpSender>? _logger;
 
-        public HttpSender(ProcessingInstanceSettings settings, IHttpService httpService)
+        public HttpSender(ProcessingInstanceSettings settings, IHttpService httpService, ILogger<HttpSender>? logger = null)
         {
             _httpService = httpService;
             _settings = settings;
+            _logger = logger;
         }
         
         public async Task SendAsync<T>(T response, string[]? responseWebhookUrls = null)
@@ -25,7 +28,9 @@ namespace DistributedWeb.Server
             {
                 foreach (var url in responseWebhookUrls)
                 {
+                    _logger?.LogInformation($"HttpSender: Sending response to POST {url}");
                     await _httpService.Client.PostAsJsonAsync(url, response);
+                    _logger?.LogInformation($"HttpSender: Sent response to POST {url}");
                 }
 
                 return;
@@ -35,7 +40,9 @@ namespace DistributedWeb.Server
             {
                 foreach (var url in _settings.Webhook.Urls)
                 {
+                    _logger?.LogInformation($"HttpSender: Sending response to POST {url}");
                     await _httpService.Client.PostAsJsonAsync(url, response);
+                    _logger?.LogInformation($"HttpSender: Sent response to POST {url}");
                 }
             }                        
         }
