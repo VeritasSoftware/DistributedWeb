@@ -115,7 +115,7 @@ internal class ProcessingInstanceDispatcherWithWebhookUrl : IProcessingInstanceD
 }
 ```
 
-```
+```csharp
 internal class DispatchData
 {
     public string? ResponseWebhookUrl { get; set; }
