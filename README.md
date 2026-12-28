@@ -61,46 +61,64 @@ In a **Distributed Web Architecture**:
 Add a reference to `DistributedWeb.Server` in your web server project and configure it in `Program.cs`:
 
 ```csharp
-builder.Services.AddServer();
-```
+builder.Services.AddHttpClient();
 
-```csharp
-app.UseServer();
+builder.Services.AddScoped<IProcessingInstanceDispatcher<DispatchData>, ProcessingInstanceDispatcherWithWebhookUrl>();
 ```
 
 #### Sample API Endpoint:
 
 ```csharp
-app.MapGet("weatherforecast/{responseWebhookUrl}", async (string responseWebhookUrl, [FromServices] IServers servers) =>
+app.MapGet("weatherforecast/{responseWebhookUrl}", async (string responseWebhookUrl,
+                                                    [FromServices] IProcessingInstanceDispatcher<DispatchData> dispatcher) =>
 {
     app.Logger.LogInformation("API: Received request for weather forecast.");
 
     var responseId = Guid.NewGuid().ToString();
 
-    app.Logger.LogInformation($"API: Adding server with ResponseId: {responseId}");
+    app.Logger.LogInformation($"API: Dispatching to Processing Instance with ResponseId: {responseId}");
     var dispatchData = new DispatchData
     {
-        ResponseId = responseId,
         ResponseWebhookUrl = Uri.UnescapeDataString(responseWebhookUrl)
     };
-    await servers.AddAsync(responseId, async () => await DispatchAsync(dispatchData));
 
-    app.Logger.LogInformation($"API: Returning response for ResponseId: {responseId}");
+    await dispatcher.DispatchAsync(responseId, dispatchData);
+
+    app.Logger.LogInformation($"API: responseId: {responseId}");
     return Results.Ok(responseId);
 })
-.WithName("GetWeatherForecast");
+.WithName("GetWeatherForecast_WebhookUrl_InRequest");
 ```
 
 #### Dispatcher Implementation:
 
 ```csharp
-async Task DispatchAsync(DispatchData data)
+internal class ProcessingInstanceDispatcherWithWebhookUrl : IProcessingInstanceDispatcher<DispatchData>
 {
-    // You send the responseId & other request parameters to the Processing Instance
-    // via message queue, http call etc.
-    using HttpClient httpClient = new HttpClient();
-    var response = await httpClient.GetAsync($"https://localhost:7208/{data.ResponseId}/{Uri.EscapeDataString(data.ResponseWebhookUrl!)}/process");
-    response.EnsureSuccessStatusCode();
+    private readonly HttpClient _client;
+
+    public ProcessingInstanceDispatcherWithWebhookUrl(IHttpClientFactory httpClientFactory)
+    {
+        _client = httpClientFactory.CreateClient();
+    }
+
+    public async Task DispatchAsync(string responseId, DispatchData data)
+    {
+        // You send the responseId & other request parameters to the Processing Instance
+        // via message queue, http call etc.
+
+        var responseWebhookUrl = Uri.EscapeDataString(data.ResponseWebhookUrl!);
+
+        var response = await _client.GetAsync($"https://localhost:7208/{responseId}/{responseWebhookUrl}/process");
+        response.EnsureSuccessStatusCode();
+    }
+}
+```
+
+```
+internal class DispatchData
+{
+    public string? ResponseWebhookUrl { get; set; }
 }
 ```
 

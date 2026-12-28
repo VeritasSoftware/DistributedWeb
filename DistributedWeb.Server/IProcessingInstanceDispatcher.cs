@@ -6,4 +6,9 @@ namespace DistributedWeb.Server
     {
         Task DispatchAsync(string responseId);
     }
+
+    public interface IProcessingInstanceDispatcher<TData>
+    {
+        Task DispatchAsync(string responseId, TData data);
+    }
 }

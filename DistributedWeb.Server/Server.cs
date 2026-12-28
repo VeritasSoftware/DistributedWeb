@@ -60,26 +60,4 @@ namespace DistributedWeb.Server
             }
         }
     }
-
-    public class Servers : IServers
-    {
-        private readonly ILogger<Servers>? _logger;
-
-        public Servers(ILogger<Servers>? logger= null)
-        {
-            _logger = logger;
-        }
-
-        public async Task AddAsync(string responseId, IProcessingInstanceDispatcher addProcessingInstance)
-        {
-            _logger?.LogInformation($"Invoking IDispatchProcessingInstance:DispatchAsync for ResponseId: {responseId}");
-            await addProcessingInstance.DispatchAsync(responseId);
-        }
-
-        public async Task AddAsync(string responseId, Func<Task> dispatchAsync)
-        {
-            _logger?.LogInformation($"Invoking dispatchAsync for ResponseId: {responseId}");
-            await dispatchAsync();
-        }
-    }
 }
