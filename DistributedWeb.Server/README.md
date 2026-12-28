@@ -41,33 +41,44 @@ app.UseServer();
 ```
 
 #### Sample API Endpoint & Dispatcher:
-```csharp
-using Microsoft.AspNetCore.Mvc;
 
-app.MapGet("weatherforecast", async ([FromServices] IServers servers) =>
+If you know the Url of the response Webhook Server, configure your Processing Instance settings.
+
+Or you can pass the Url in the request from the Client.
+
+##### API Endpoint:
+
+```csharp
+app.MapGet("weatherforecast/{responseWebhookUrl}", async (string responseWebhookUrl, [FromServices] IServers servers) =>
 {
     app.Logger.LogInformation("API: Received request for weather forecast.");
 
     var responseId = Guid.NewGuid().ToString();
 
     app.Logger.LogInformation($"API: Adding server with ResponseId: {responseId}");
-    await servers.AddAsync(responseId, new ProcessingInstanceDispatcher());
+    var dispatchData = new DispatchData
+    {
+        ResponseId = responseId,
+        ResponseWebhookUrl = Uri.UnescapeDataString(responseWebhookUrl)
+    };
+    await servers.AddAsync(responseId, async () => await DispatchAsync(dispatchData));
 
     app.Logger.LogInformation($"API: Returning response for ResponseId: {responseId}");
     return Results.Ok(responseId);
 })
 .WithName("GetWeatherForecast");
+```
 
-internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
+##### Dispatcher:
+
+```csharp
+async Task DispatchAsync(DispatchData data)
 {
-    public async Task DispatchAsync(string responseId)
-    {
-        // Dispatch the responseId & parameters to your Processing Instance
-        // via HTTP, Message Queues (RabbitMQ/Azure Service Bus), gRPC, Sockets, etc.
-        using HttpClient httpClient = new HttpClient();
-        var response = await httpClient.GetAsync($"https://localhost:7208/{responseId}/process");
-        response.EnsureSuccessStatusCode();
-    }
+    // You send the responseId & other request parameters to the Processing Instance
+    // via message queue, http call etc.
+    using HttpClient httpClient = new HttpClient();
+    var response = await httpClient.GetAsync($"https://localhost:7208/{data.ResponseId}/{Uri.EscapeDataString(data.ResponseWebhookUrl!)}/process");
+    response.EnsureSuccessStatusCode();
 }
 ```
 
@@ -75,12 +86,16 @@ internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
 
 ### 2. Processing Instance Setup
 
-Configure the processing instance service in your backend worker/service project's `Program.cs`:
+Configure the processing instance service in your backend worker/service project's `Program.cs`.
+
+You can configure the Processing Instance with the response Webhook Url (if you know it).
+
+Or you can send the response Webhook Url from the Client in the request.
 
 ```csharp
 builder.Services.AddProcessingInstance(settings => 
 {
-    settings.Webhook.Urls = new[] { "https://localhost:7210/webhook/" };
+    settings.Webhook.Urls = new[] { "https://localhost:8080/webhook/" };
 });
 ```
 
@@ -88,45 +103,53 @@ builder.Services.AddProcessingInstance(settings =>
 app.UseProcessingInstance();
 ```
 
-Each Processing Instance can send the reponse to multiple webhooks.
+Each Processing Instance can send the response to multiple webhooks.
 
 #### Sample Processing Endpoint:
 
+The response Webhook Url is in the request.
+
 ```csharp
-app.MapGet("{responseId}/process", (string responseId) =>
+app.MapGet("{responseId}/{responseWebhookUrl}/process", (string responseId, string responseWebhookUrl) =>
 {
     app.Logger.LogInformation($"Instance: Received request to process ResponseId: {responseId}");
 
     var server = new Server
     {
         ResponseId = responseId,
+        ResponseWebhookUrls = new[] { Uri.UnescapeDataString(responseWebhookUrl) },
         Exec = async () =>
         {
             app.Logger.LogInformation($"Instance: Processing request for ResponseId: {responseId}");
-            
-            // Perform heavy processing work
             var forecast = Enumerable.Range(1, 5).Select(index =>
-                new WeatherForecast(
-                    DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                    Random.Shared.Next(-20, 55),
-                    summaries[Random.Shared.Next(summaries.Length)]
-                )).ToArray();
-
-            return new ApiResponse
+            new WeatherForecast
+            (
+                DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+                Random.Shared.Next(-20, 55),
+                summaries[Random.Shared.Next(summaries.Length)]
+            ))
+            .ToArray();
+            var response = new ApiResponse
             {
                 ResponseId = responseId,
                 Response = forecast
             };
+            
+            app.Logger.LogInformation($"Instance: Sending response for ResponseId: {responseId}");
+            return response;
         }
     };
 
     var serversProcessor = app.Services.GetRequiredService<IServersProcessor>();
+
+    // The processing happens on a thread. So, no blocking.
     serversProcessor.ProcessServerAsync(server);
 
     app.Logger.LogInformation($"Instance: Processing server with ResponseId: {responseId}");
+
     return Results.Ok(responseId);
 })
-.WithName("ProcessWeatherForecast");
+.WithName("GetWeatherForecast");
 ```
 
 ---

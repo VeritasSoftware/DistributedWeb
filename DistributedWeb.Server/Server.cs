@@ -7,6 +7,7 @@ namespace DistributedWeb.Server
 {
     public abstract class BaseServer
     {
+        public string[]? ResponseWebhookUrls { get; set; }
         public string? ResponseId { get; set; }
     }
 
@@ -53,7 +54,7 @@ namespace DistributedWeb.Server
                     ResponseId = server.ResponseId ?? string.Empty,
                     Response = result
                 };
-                await _httpSender.SendAsync(apiResponse);
+                await _httpSender.SendAsync(apiResponse, server.ResponseWebhookUrls);
 
                 OnProcessingThreadCompleted?.Invoke(apiResponse);
             }
@@ -73,6 +74,12 @@ namespace DistributedWeb.Server
         {
             _logger?.LogInformation($"Invoking IDispatchProcessingInstance:DispatchAsync for ResponseId: {responseId}");
             await addProcessingInstance.DispatchAsync(responseId);
+        }
+
+        public async Task AddAsync(string responseId, Func<Task> dispatchAsync)
+        {
+            _logger?.LogInformation($"Invoking dispatchAsync for ResponseId: {responseId}");
+            await dispatchAsync();
         }
     }
 }

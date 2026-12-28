@@ -63,28 +63,24 @@ var client = new Client
     RequestId = requestId.ToString(),
     Exec = async () =>
     {
-        // 1. Call the server API to initiate the request (returns responseId)
-        using var httpClient = new HttpClient();
-        Console.WriteLine($"Executing request with RequestId: {requestId}");
-        
-        var response = await httpClient.GetAsync("https://localhost:7062/weatherforecast");
+        // Call the server API to get the response for the requestId
+        using var client = new HttpClient();
+        Console.WriteLine($"Executing request with RequestId: {requestId.ToString()}");
+        // Sending the response Webhook Url in the request
+        var response = await client.GetAsync($"https://localhost:7062/weatherforecast/{Uri.EscapeDataString("https://localhost:7210/webhook")}");
         var responseContent = await response.Content.ReadAsStringAsync();
-        
-        Console.WriteLine($"Response received for RequestId: {requestId}, Response: {responseContent}");
-        
+        Console.WriteLine($"Response received for RequestId: {requestId.ToString()}, Response: {responseContent}");
         var result = JsonSerializer.Deserialize<string>(responseContent);
         return result;
     },
     OnCompleted = async (apiResponse) =>
     {
-        // 2. Handle the completed response asynchronously when received via webhook
         var options = new JsonSerializerOptions
         {
             WriteIndented = true
         };
-        
-        Console.WriteLine($"OnCompleted... ResponseId: {apiResponse.ResponseId}, Response: {JsonSerializer.Serialize(apiResponse.Response, options)}");
-        
+        Console.WriteLine($"OnCompleted...ResponseId: {apiResponse.ResponseId}, Response: {JsonSerializer.Serialize(apiResponse.Response, options)}");
+
         await Task.CompletedTask;
     }
 };

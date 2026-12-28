@@ -54,7 +54,7 @@ In a **Distributed Web Architecture**:
 
 ---
 
-## 🚀 System Setup Guide
+## 🚀 System Setup Guide 
 
 ### 1. API Setup (.NET)
 
@@ -71,14 +71,19 @@ app.UseServer();
 #### Sample API Endpoint:
 
 ```csharp
-app.MapGet("weatherforecast", async ([FromServices] IServers servers) =>
+app.MapGet("weatherforecast/{responseWebhookUrl}", async (string responseWebhookUrl, [FromServices] IServers servers) =>
 {
     app.Logger.LogInformation("API: Received request for weather forecast.");
 
     var responseId = Guid.NewGuid().ToString();
 
     app.Logger.LogInformation($"API: Adding server with ResponseId: {responseId}");
-    await servers.AddAsync(responseId, new ProcessingInstanceDispatcher());
+    var dispatchData = new DispatchData
+    {
+        ResponseId = responseId,
+        ResponseWebhookUrl = Uri.UnescapeDataString(responseWebhookUrl)
+    };
+    await servers.AddAsync(responseId, async () => await DispatchAsync(dispatchData));
 
     app.Logger.LogInformation($"API: Returning response for ResponseId: {responseId}");
     return Results.Ok(responseId);
@@ -89,16 +94,13 @@ app.MapGet("weatherforecast", async ([FromServices] IServers servers) =>
 #### Dispatcher Implementation:
 
 ```csharp
-internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
+async Task DispatchAsync(DispatchData data)
 {
-    public async Task DispatchAsync(string responseId)
-    {
-        // Send the responseId and parameters to the Processing Instance 
-        // via HTTP, Message Queue, gRPC, Sockets, etc.
-        using HttpClient httpClient = new HttpClient();
-        var response = await httpClient.GetAsync($"https://localhost:7208/{responseId}/process");
-        response.EnsureSuccessStatusCode();
-    }
+    // You send the responseId & other request parameters to the Processing Instance
+    // via message queue, http call etc.
+    using HttpClient httpClient = new HttpClient();
+    var response = await httpClient.GetAsync($"https://localhost:7208/{data.ResponseId}/{Uri.EscapeDataString(data.ResponseWebhookUrl!)}/process");
+    response.EnsureSuccessStatusCode();
 }
 ```
 
@@ -108,12 +110,17 @@ internal class ProcessingInstanceDispatcher : IProcessingInstanceDispatcher
 
 ### 2. Processing Instance Setup (.NET)
 
+You can configure the Processing Instance with the response Webhook Url (if you know it).
+
+Or you can send the response Webhook Url from the Client in the request.
+
 Configure the processing instance service:
 
 ```csharp
 builder.Services.AddProcessingInstance(settings => 
 {
-    settings.Webhook.Urls = new[] { "https://localhost:7210/webhook/" };
+    // if you know the Url of the Response Webhook.
+    settings.Webhook.Urls = new[] { "https://localhost:8080/webhook/" };
 });
 ```
 
@@ -121,33 +128,38 @@ builder.Services.AddProcessingInstance(settings =>
 app.UseProcessingInstance();
 ```
 
-Each Processing Instance can send the reponse to multiple webhooks.
+Each Processing Instance can send the response to multiple webhooks.
 
 #### Process Request in Separate Process:
 
 ```csharp
-app.MapGet("{responseId}/process", (string responseId) =>
+app.MapGet("{responseId}/{responseWebhookUrl}/process", (string responseId, string responseWebhookUrl) =>
 {
     app.Logger.LogInformation($"Instance: Received request to process ResponseId: {responseId}");
 
     var server = new Server
     {
         ResponseId = responseId,
+        ResponseWebhookUrls = new[] { Uri.UnescapeDataString(responseWebhookUrl) },
         Exec = async () =>
         {
             app.Logger.LogInformation($"Instance: Processing request for ResponseId: {responseId}");
             var forecast = Enumerable.Range(1, 5).Select(index =>
-                new WeatherForecast(
-                    DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                    Random.Shared.Next(-20, 55),
-                    summaries[Random.Shared.Next(summaries.Length)]
-                )).ToArray();
-
-            return new ApiResponse
+            new WeatherForecast
+            (
+                DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+                Random.Shared.Next(-20, 55),
+                summaries[Random.Shared.Next(summaries.Length)]
+            ))
+            .ToArray();
+            var response = new ApiResponse
             {
                 ResponseId = responseId,
                 Response = forecast
             };
+            
+            app.Logger.LogInformation($"Instance: Sending response for ResponseId: {responseId}");
+            return response;
         }
     };
 
@@ -155,6 +167,8 @@ app.MapGet("{responseId}/process", (string responseId) =>
 
     // The processing happens on a thread. So, no blocking.
     serversProcessor.ProcessServerAsync(server);
+
+    app.Logger.LogInformation($"Instance: Processing server with ResponseId: {responseId}");
 
     return Results.Ok(responseId);
 })
@@ -182,6 +196,8 @@ app.UseClient();
 
 #### Making a Request:
 
+Either configure the Processing Instance with the response Webhook Url or send the Url from the client.
+
 ```csharp
 var clients = host.Services.GetRequiredService<IClients>();
 var requestId = Guid.NewGuid();
@@ -191,16 +207,24 @@ var client = new Client
     RequestId = requestId.ToString(),
     Exec = async () =>
     {
-        using var httpClient = new HttpClient();
-        Console.WriteLine($"Executing request with RequestId: {requestId}");
-        var response = await httpClient.GetAsync($"https://localhost:7062/weatherforecast");
+        // Call the server API to get the response for the requestId
+        using var client = new HttpClient();
+        Console.WriteLine($"Executing request with RequestId: {requestId.ToString()}");
+        // Sending the response Webhook Url in the request
+        var response = await client.GetAsync($"https://localhost:7062/weatherforecast/{Uri.EscapeDataString("https://localhost:7210/webhook")}");
         var responseContent = await response.Content.ReadAsStringAsync();
-        return JsonSerializer.Deserialize<string>(responseContent);
+        Console.WriteLine($"Response received for RequestId: {requestId.ToString()}, Response: {responseContent}");
+        var result = JsonSerializer.Deserialize<string>(responseContent);
+        return result;
     },
     OnCompleted = async (apiResponse) =>
     {
-        var options = new JsonSerializerOptions { WriteIndented = true };
-        Console.WriteLine($"OnCompleted... ResponseId: {apiResponse.ResponseId}, Response: {JsonSerializer.Serialize(apiResponse.Response, options)}");
+        var options = new JsonSerializerOptions
+        {
+            WriteIndented = true
+        };
+        Console.WriteLine($"OnCompleted...ResponseId: {apiResponse.ResponseId}, Response: {JsonSerializer.Serialize(apiResponse.Response, options)}");
+
         await Task.CompletedTask;
     }
 };

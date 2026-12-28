@@ -18,19 +18,20 @@ host.UseClient();
 
 var clients = host.Services.GetRequiredService<IClients>();
 
-var _requestId = Guid.NewGuid();
+var requestId = Guid.NewGuid();
 
 var client = new Client
 {
-    RequestId = _requestId.ToString(),
+    RequestId = requestId.ToString(),
     Exec = async () =>
     {
         // Call the server API to get the response for the requestId
         using var client = new HttpClient();
-        Console.WriteLine($"Executing request with RequestId: {_requestId.ToString()}");
-        var response = await client.GetAsync($"https://localhost:7062/weatherforecast");
+        Console.WriteLine($"Executing request with RequestId: {requestId.ToString()}");
+        // Sending the response Webhook Url in the request
+        var response = await client.GetAsync($"https://localhost:7062/weatherforecast/{Uri.EscapeDataString("https://localhost:7210/webhook")}");
         var responseContent = await response.Content.ReadAsStringAsync();
-        Console.WriteLine($"Response received for RequestId: {_requestId.ToString()}, Response: {responseContent}");
+        Console.WriteLine($"Response received for RequestId: {requestId.ToString()}, Response: {responseContent}");
         var result = JsonSerializer.Deserialize<string>(responseContent);
         return result;
     },
@@ -50,19 +51,19 @@ Console.WriteLine($"Adding client with RequestId: {client.RequestId}");
 
 clients.Add(client);
 
-_requestId = Guid.NewGuid();
+requestId = Guid.NewGuid();
 
 client = new Client
 {
-    RequestId = _requestId.ToString(),
+    RequestId = requestId.ToString(),
     Exec = async () =>
     {
         // Call the server API to get the response for the requestId
         using var client = new HttpClient();
-        Console.WriteLine($"Executing request with RequestId: {_requestId.ToString()}");
+        Console.WriteLine($"Executing request with RequestId: {requestId.ToString()}");
         var response = await client.GetAsync($"https://localhost:7236/weatherforecast");
         var responseContent = await response.Content.ReadAsStringAsync();
-        Console.WriteLine($"Response received for RequestId: {_requestId.ToString()}, Response: {responseContent}");
+        Console.WriteLine($"Response received for RequestId: {requestId.ToString()}, Response: {responseContent}");
         var result = JsonSerializer.Deserialize<string>(responseContent);
         return result;
     },
