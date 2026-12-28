@@ -76,7 +76,7 @@ app.MapGet("{responseId}/{responseWebhookUrl}/process", (string responseId, stri
 })
 .WithName("GetWeatherForecast_WebhookUrl_InRequest");
 
-app.MapGet("{responseId}/process", (string responseId, string responseWebhookUrl) =>
+app.MapGet("{responseId}/process", (string responseId) =>
 {
     app.Logger.LogInformation($"Instance: Received request to process ResponseId: {responseId}");
 
